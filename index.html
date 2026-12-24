@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Support Gyan Rakesh • Direct UPI Tips</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            abyss: '#040d1d',
+            ocean: '#071b36',
+            neonCyan: '#22e1ff',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #040d1d;
+      background-image:
+        radial-gradient(circle at 18% 20%, rgba(14, 165, 233, 0.24) 0%, transparent 45%),
+        radial-gradient(circle at 82% 15%, rgba(6, 182, 212, 0.16) 0%, transparent 42%),
+        radial-gradient(circle at 50% 90%, rgba(29, 78, 216, 0.22) 0%, transparent 50%),
+        linear-gradient(180deg, #06152c 0%, #040e1f 55%, #030914 100%);
+      color: #f0f7ff;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Subtle glassmorphism panels */
+    .glass-panel {
+      background: linear-gradient(160deg, rgba(16, 42, 76, 0.62) 0%, rgba(8, 24, 48, 0.72) 100%);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .glass-subtle {
+      background: rgba(11, 31, 58, 0.58);
+      border: 1px solid rgba(56, 189, 248, 0.18);
+    }
+
+    /* Alert preview card glow */
+    .alert-glow {
+      background: linear-gradient(95deg, #0795d8 0%, #15d2f2 52%, #29f0e4 100%);
+      box-shadow: 0 12px 35px rgba(21, 210, 242, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    }
+
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #040d1d;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #164e7a;
+      border-radius: 9999px;
+    }
+
+    /* Toast / Live Alert Animation */
+    @keyframes slideDrop {
+      0% { transform: translate(-50%, -140%) scale(0.92); opacity: 0; }
+      14% { transform: translate(-50%, 0) scale(1.02); opacity: 1; }
+      20% { transform: translate(-50%, 0) scale(1); opacity: 1; }
+      84% { transform: translate(-50%, 0) scale(1); opacity: 1; }
+      100% { transform: translate(-50%, -140%) scale(0.94); opacity: 0; }
+    }
+    .animate-stream-alert {
+      animation: slideDrop 4.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .sound-card {
+      transition: all 0.2s ease;
+    }
+    .sound-card:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.08);
+    }
+    .sound-card.active {
+      box-shadow: 0 0 0 2px #fff, 0 0 20px rgba(34, 225, 255, 0.55);
+      transform: translateY(-1px);
+    }
+  </style>
+</head>
+<body class="font-sans antialiased selection:bg-cyan-400 selection:text-slate-950">
+
+  <!-- Simulated Live Stream Alert Banner (Triggered on Test Alert) -->
+  <div id="liveAlertBanner" class="fixed top-5 left-1/2 -translate-x-1/2 z-[100] hidden w-[92%] max-w-lg pointer-events-none">
+    <div class="alert-glow rounded-2xl p-4 text-slate-950 flex items-center justify-between gap-4 border border-white/50">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-12 h-12 rounded-full bg-rose-500 text-white font-black text-xl flex items-center justify-center shrink-0 shadow-md border-2 border-white/80" id="bannerInitial">G</div>
+        <div class="min-w-0">
+          <p class="text-[11px] font-extrabold uppercase tracking-wider text-slate-900/75">New Stream Tip</p>
+          <p class="text-lg font-extrabold truncate text-white drop-shadow" id="bannerName">Your Name</p>
+          <p class="text-xs font-medium text-slate-950/90 truncate" id="bannerMsg"></p>
+        </div>
+      </div>
+      <div class="text-right shrink-0">
+        <p class="text-2xl font-black text-white drop-shadow" id="bannerAmount">₹10.00</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Wrapper -->
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+    <!-- 1. Top Header -->
+    <header class="flex flex-col gap-4 mb-8 sm:mb-10">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <!-- Brand (Logo Placeholder) -->
+        <div class="flex items-center gap-3.5">
+          <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-gradient-to-br from-cyan-300 via-sky-500 to-blue-700 p-[2px] shadow-[0_0_25px_rgba(34,225,255,0.4)]">
+            <div class="w-full h-full rounded-full bg-slate-950 flex items-center justify-center overflow-hidden">
+              <!-- Replace this span with <img src="YOUR_LOGO.png" class="w-full h-full object-cover" alt="Gyan Rakesh"> when you share the logo -->
+              <span class="font-black text-lg sm:text-xl tracking-tight bg-gradient-to-r from-cyan-300 to-sky-400 bg-clip-text text-transparent">GR</span>
+            </div>
+          </div>
+          <div>
+            <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white leading-tight">Gyan Rakesh</h1>
+            <p class="text-[11px] sm:text-xs font-bold tracking-[0.18em] text-cyan-300/90 uppercase">Community Powered</p>
+          </div>
+        </div>
+
+        <!-- Direct UPI Badge -->
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full glass-subtle border border-cyan-400/40 shadow-[0_0_16px_rgba(34,225,255,0.18)]">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span class="text-[11px] font-bold tracking-widest uppercase text-cyan-100">Direct UPI</span>
+        </div>
+      </div>
+
+      <!-- Pill-shaped Social Media Links -->
+      <nav class="flex flex-wrap items-center gap-2.5">
+        <a href="https://www.youtube.com/@R.G.BangaliSong" target="_blank" rel="noopener noreferrer"
+           class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold text-white bg-gradient-to-r from-red-600 to-rose-500 hover:brightness-110 transition shadow-md">
+          <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2C0 8.1 0 12 0 12s0 3.9.5 5.8a3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1c.5-1.9.5-5.8.5-5.8s0-3.9-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg>
+          YouTube
+        </a>
+        <a href="https://discord.gg/6rfWbTf2am" target="_blank" rel="noopener noreferrer"
+           class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold text-white bg-gradient-to-r from-indigo-600 to-violet-500 hover:brightness-110 transition shadow-md">
+          <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M20.317 4.37a19.79 19.79 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028z"/></svg>
+          Discord
+        </a>
+        <a href="https://www.instagram.com/rakeshguin1969?igsh=MWkyZzkweXVjaThmMA==" target="_blank" rel="noopener noreferrer"
+           class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold text-white bg-gradient-to-r from-pink-600 via-fuchsia-500 to-orange-500 hover:brightness-110 transition shadow-md">
+          <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M12 2.2c3.2 0 3.6 0 4.9.1 1.2.1 1.8.2 2.2.4.6.2 1 .5 1.4.9.4.4.7.8.9 1.4.2.4.4 1.1.4 2.2.1 1.3.1 1.6.1 4.8s0 3.6-.1 4.8c-.1 1.2-.2 1.8-.4 2.2-.2.6-.5 1-.9 1.4-.4.4-.8.7-1.4.9-.4.2-1.1.4-2.2.4-1.3.1-1.6.1-4.9.1s-3.6 0-4.9-.1c-1.2-.1-1.8-.2-2.2-.4-.6-.2-1-.5-1.4-.9-.4-.4-.7-.8-.9-1.4-.2-.4-.4-1.1-.4-2.2-.1-1.3-.1-1.6-.1-4.8s0-3.6.1-4.8c.1-1.2.2-1.8.4-2.2.2-.6.5-1 .9-1.4.4-.4.8-.7 1.4-.9.4-.2 1.1-.4 2.2-.4 1.3-.1 1.6-.1 4.9-.1zM12 0C8.7 0 8.3 0 7.1.1 5.8.1 4.9.3 4.1.6c-.8.3-1.5.7-2.1 1.4C1.3 2.6.9 3.3.6 4.1.3 4.9.1 5.8.1 7.1 0 8.3 0 8.7 0 12s0 3.7.1 4.9c.1 1.3.2 2.1.6 2.9.3.8.7 1.5 1.4 2.1.6.6 1.3 1.1 2.1 1.4.8.3 1.7.5 2.9.6 1.2.1 1.6.1 4.9.1s3.7 0 4.9-.1c1.3-.1 2.1-.2 2.9-.6.8-.3 1.5-.7 2.1-1.4.6-.6 1.1-1.3 1.4-2.1.3-.8.5-1.7.6-2.9.1-1.2.1-1.6.1-4.9s0-3.7-.1-4.9c-.1-1.3-.2-2.1-.6-2.9-.3-.8-.7-1.5-1.4-2.1-.6-.6-1.3-1.1-2.1-1.4-.8-.3-1.7-.5-2.9-.6C15.7 0 15.3 0 12 0zm0 5.8a6.2 6.2 0 1 0 0 12.4 6.2 6.2 0 0 0 0-12.4zm0 10.2a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.4-10.4a1.4 1.4 0 1 1-2.9 0 1.4 1.4 0 0 1 2.9 0z"/></svg>
+          Instagram
+        </a>
+        <a href="https://kick.com/gyanrakesh420" target="_blank" rel="noopener noreferrer"
+           class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold text-slate-950 bg-gradient-to-r from-lime-400 to-emerald-400 hover:brightness-110 transition shadow-md">
+          <span class="font-black text-xs leading-none">K</span>
+          Kick
+        </a>
+        <a href="https://www.facebook.com/profile.php?id=61552815256713" target="_blank" rel="noopener noreferrer"
+           class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold text-white bg-gradient-to-r from-blue-600 to-sky-500 hover:brightness-110 transition shadow-md">
+          <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M22 12a10 10 0 1 0-11.6 9.9v-7H7.9V12h2.5V9.8c0-2.5 1.5-3.9 3.8-3.9 1.1 0 2.2.2 2.2.2v2.4h-1.3c-1.2 0-1.6.8-1.6 1.6V12h2.8l-.4 2.9h-2.4v7A10 10 0 0 0 22 12z"/></svg>
+          Facebook
+        </a>
+      </nav>
+    </header>
+
+    <!-- Two-Column Responsive Layout -->
+    <main class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+
+      <!-- 2. Left Column -->
+      <section class="lg:col-span-6 space-y-7">
+        <!-- Hero Text -->
+        <div class="space-y-4">
+          <p class="text-[11px] font-bold tracking-[0.2em] uppercase text-cyan-300/80">A Little Support, A Big Difference.</p>
+          <h2 class="text-4xl sm:text-5xl font-black tracking-tight text-white leading-[1.08]">
+            Fuel the next<br />
+            <span class="bg-gradient-to-r from-cyan-300 via-sky-300 to-white bg-clip-text text-transparent">legendary moment.</span>
+          </h2>
+          <p class="text-sm sm:text-base text-slate-300/90 max-w-lg leading-relaxed">
+            For the clutch plays, the late-night lobbies, and everything in between. Send some love directly to Gyan Rakesh.
+          </p>
+
+          <!-- Feature Bullets -->
+          <div class="space-y-3 pt-2">
+            <div class="flex items-start gap-3">
+              <div class="w-7 h-7 rounded-full bg-cyan-400/15 border border-cyan-400/35 flex items-center justify-center shrink-0 mt-0.5 text-cyan-300">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+              </div>
+              <div>
+                <p class="text-sm font-bold text-white">From you to the stream</p>
+                <p class="text-xs text-slate-400">Your tip goes directly to Gyan Rakesh through UPI.</p>
+              </div>
+            </div>
+
+            <div class="flex items-start gap-3">
+              <div class="w-7 h-7 rounded-full bg-cyan-400/15 border border-cyan-400/35 flex items-center justify-center shrink-0 mt-0.5 text-cyan-300">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+              </div>
+              <div>
+                <p class="text-sm font-bold text-white">Every bit counts</p>
+                <p class="text-xs text-slate-400">Start at ₹10. Choose an amount that feels right for you.</p>
+              </div>
+            </div>
+          </div>
+
+          <p class="text-xs font-medium text-cyan-200/75 pt-1">Thanks for being part of the squad.</p>
+        </div>
+
+        <!-- Live Alert Card Preview -->
+        <div class="space-y-2.5 pt-2">
+          <div>
+            <p class="text-[11px] font-bold tracking-[0.2em] uppercase text-cyan-300/80">On Stream</p>
+            <h3 class="text-xl font-extrabold text-white">Alert Card Preview</h3>
+            <p class="text-xs text-slate-400">See how your tip could look in the stream overlay.</p>
+          </div>
+
+          <div class="alert-glow rounded-2xl p-4 sm:p-5 text-white flex items-center justify-between gap-4 border border-white/40 transition-all duration-300">
+            <div class="flex items-center gap-3.5 min-w-0">
+              <div id="previewAvatar" class="w-12 h-12 rounded-full bg-gradient-to-br from-rose-500 to-red-600 text-white font-black text-xl flex items-center justify-center shrink-0 border-2 border-white/75 shadow-md">
+                Y
+              </div>
+              <div class="min-w-0">
+                <p class="text-[10px] font-extrabold uppercase tracking-[0.18em] text-slate-900/75">New Tip</p>
+                <p id="previewName" class="text-lg sm:text-xl font-extrabold truncate leading-tight">Your Name</p>
+                <p id="previewMsg" class="text-xs font-medium text-slate-950/85 truncate mt-0.5 hidden"></p>
+              </div>
+            </div>
+            <div class="text-right shrink-0">
+              <p id="previewAmount" class="text-2xl sm:text-3xl font-black tracking-tight tabular-nums">₹10.00</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Top 5 Supporters Leaderboard -->
+        <div class="glass-panel rounded-3xl p-5 sm:p-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-[10px] font-bold tracking-[0.2em] uppercase text-cyan-300/80">Community MVPs</p>
+              <h3 class="text-lg sm:text-xl font-extrabold text-white">Top 5 Supporters (30 Days)</h3>
+            </div>
+            <span class="px-2.5 py-1 rounded-full bg-cyan-400/15 border border-cyan-400/30 text-[10px] font-bold text-cyan-200 uppercase tracking-wider">Live Board</span>
+          </div>
+
+          <ul id="topSupportersList" class="divide-y divide-cyan-200/10">
+            <!-- Populated by JS -->
+          </ul>
+
+          <button id="openSupportersModalBtn" type="button"
+                  class="text-xs font-bold text-cyan-300 hover:text-cyan-200 underline underline-offset-4 transition">
+            View all supporters (30 days)
+          </button>
+        </div>
+      </section>
+
+      <!-- 3. Right Column: Send a tip Card -->
+      <section class="lg:col-span-6">
+        <div class="glass-panel rounded-3xl p-5 sm:p-7 space-y-5 relative overflow-hidden">
+          <!-- subtle top neon accent -->
+          <div class="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-cyan-300 to-transparent opacity-80"></div>
+
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h2 class="text-2xl font-extrabold text-white tracking-tight">Send a tip</h2>
+              <p class="text-xs text-slate-300/80 mt-0.5">Pick an amount. Leave a little hype.</p>
+            </div>
+            <span class="text-[11px] font-semibold text-cyan-300/80 bg-cyan-400/10 px-2.5 py-1 rounded-full border border-cyan-400/20">₹10 minimum</span>
+          </div>
+
+          <form id="tipForm" class="space-y-4">
+            <!-- Your Name -->
+            <div class="space-y-1.5">
+              <label for="donorName" class="block text-xs font-bold text-cyan-100">Your name</label>
+              <input id="donorName" type="text" maxlength="32" placeholder="What should we call you?"
+                     class="w-full px-4 py-3 rounded-xl bg-slate-950/60 border border-cyan-300/25 text-white placeholder-slate-400/70 text-sm focus:outline-none focus:border-cyan-300 focus:ring-2 focus:ring-cyan-400/25 transition" />
+            </div>
+
+            <!-- Tip Amount -->
+            <div class="space-y-2">
+              <label for="tipAmount" class="block text-xs font-bold text-cyan-100">Tip amount (INR)</label>
+              <div class="relative">
+                <span class="absolute left-4 top-1/2 -translate-y-1/2 text-cyan-300 font-bold text-base">₹</span>
+                <input id="tipAmount" type="number" min="10" step="1" value="10"
+                       class="w-full pl-9 pr-4 py-3 rounded-xl bg-slate-950/60 border border-cyan-300/25 text-white font-bold text-base focus:outline-none focus:border-cyan-300 focus:ring-2 focus:ring-cyan-400/25 transition tabular-nums" />
+              </div>
+              <p class="text-[11px] text-slate-400">Minimum ₹10. Enter up to two decimal places.</p>
+
+              <!-- Preset Amount Buttons -->
+              <div class="grid grid-cols-5 gap-2 pt-1">
+                <button type="button" data-amount="10"
+                        class="preset-btn py-2 rounded-xl text-xs sm:text-sm font-extrabold text-slate-950 bg-gradient-to-br from-cyan-300 to-sky-400 shadow-md hover:brightness-110 transition">
+                  ₹10
+                </button>
+                <button type="button" data-amount="50"
+                        class="preset-btn py-2 rounded-xl text-xs sm:text-sm font-extrabold text-white bg-gradient-to-br from-violet-500 to-fuchsia-500 shadow-md hover:brightness-110 transition">
+                  ₹50
+                </button>
+                <button type="button" data-amount="100"
+                        class="preset-btn py-2 rounded-xl text-xs sm:text-sm font-extrabold text-slate-950 bg-gradient-to-br from-emerald-300 to-teal-400 shadow-md hover:brightness-110 transition">
+                  ₹100
+                </button>
+                <button type="button" data-amount="200"
+                        class="preset-btn py-2 rounded-xl text-xs sm:text-sm font-extrabold text-white bg-gradient-to-br from-amber-400 to-orange-500 shadow-md hover:brightness-110 transition">
+                  ₹200
+                </button>
+                <button type="button" data-amount="500"
+                        class="preset-btn py-2 rounded-xl text-xs sm:text-sm font-extrabold text-white bg-gradient-to-br from-rose-500 to-pink-500 shadow-md hover:brightness-110 transition">
+                  ₹500
+                </button>
+              </div>
+            </div>
+
+            <!-- Message -->
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between">
+                <label for="donorMsg" class="block text-xs font-bold text-cyan-100">Your message <span class="text-slate-400 font-normal">(optional)</span></label>
+                <span id="charCounter" class="text-[11px] font-medium text-slate-400 tabular-nums">0 / 120 characters</span>
+              </div>
+              <textarea id="donorMsg" rows="3" maxlength="120" placeholder="GGs, a shout-out, or just some good vibes..."
+                        class="w-full px-4 py-3 rounded-xl bg-slate-950/60 border border-cyan-300/25 text-white placeholder-slate-400/70 text-sm resize-none focus:outline-none focus:border-cyan-300 focus:ring-2 focus:ring-cyan-400/25 transition"></textarea>
+              <p class="text-[10px] leading-relaxed text-slate-400">
+                The UPI payment note includes up to 80 characters of your name and message. Some apps may shorten or omit it.
+              </p>
+            </div>
+
+            <!-- Alert Sound Effect Grid -->
+            <div class="rounded-2xl bg-slate-950/45 border border-cyan-300/20 p-4 space-y-3">
+              <div>
+                <h3 class="text-sm font-extrabold text-white">Alert Sound Effect</h3>
+                <p class="text-[11px] text-slate-400">Stream soundboard showcase. Choose a sound for your alert preview.</p>
+              </div>
+
+              <div class="grid grid-cols-3 gap-2.5" id="soundGrid">
+                <button type="button" data-sound="default"
+                        class="sound-card active rounded-xl p-3 text-center text-white bg-gradient-to-br from-sky-500 to-cyan-600 shadow-lg flex flex-col items-center justify-center gap-1.5">
+                  <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>
+                  <span class="text-[11px] font-bold">Default</span>
+                </button>
+
+                <button type="button" data-sound="levelup"
+                        class="sound-card rounded-xl p-3 text-center text-white bg-gradient-to-br from-purple-500 to-fuchsia-600 shadow-lg flex flex-col items-center justify-center gap-1.5">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 10l7-7m0 0l7 7m-7-7v18"/></svg>
+                  <span class="text-[11px] font-bold">Level Up</span>
+                </button>
+
+                <button type="button" data-sound="coin"
+                        class="sound-card rounded-xl p-3 text-center text-white bg-gradient-to-br from-emerald-500 to-teal-600 shadow-lg flex flex-col items-center justify-center gap-1.5">
+                  <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 14h-2v-2h2v2zm0-4h-2V7h2v5z"/></svg>
+                  <span class="text-[11px] font-bold">GG Coin</span>
+                </button>
+
+                <button type="button" data-sound="airhorn"
+                        class="sound-card rounded-xl p-3 text-center text-white bg-gradient-to-br from-orange-500 to-amber-600 shadow-lg flex flex-col items-center justify-center gap-1.5">
+                  <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M3 10v4h3l5 5V5L6 10H3zm13.5 2c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/></svg>
+                  <span class="text-[11px] font-bold">Airhorn</span>
+                </button>
+
+                <button type="button" data-sound="victory"
+                        class="sound-card rounded-xl p-3 text-center text-white bg-gradient-to-br from-pink-500 to-rose-600 shadow-lg flex flex-col items-center justify-center gap-1.5">
+                  <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2l2.9 6.26L22 9.27l-5 4.87L18.18 21 12 17.77 5.82 21 7 14.14l-5-4.87 7.1-1.01L12 2z"/></svg>
+                  <span class="text-[11px] font-bold">Victory</span>
+                </button>
+
+                <button type="button" data-sound="meme"
+                        class="sound-card rounded-xl p-3 text-center text-white bg-gradient-to-br from-blue-600 to-indigo-600 shadow-lg flex flex-col items-center justify-center gap-1.5">
+                  <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                  <span class="text-[11px] font-bold">Meme</span>
+                </button>
+              </div>
+              <p class="text-[10px] text-slate-400">Click any sound to preview via Web Audio synthesizer.</p>
+            </div>
+
+            <!-- Submit Button -->
+            <button type="submit"
+                    class="w-full py-3.5 px-6 rounded-2xl font-extrabold text-sm sm:text-base text-slate-950 bg-gradient-to-r from-cyan-300 via-teal-200 to-cyan-400 hover:brightness-110 active:scale-[0.99] transition shadow-[0_10px_30px_rgba(34,225,255,0.38)]">
+              Continue with UPI
+            </button>
+            <p class="text-center text-[11px] text-slate-400">You confirm the recipient and payment in your UPI app.</p>
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="mt-12 pt-6 border-t border-cyan-200/10 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400">
+      <p><span class="font-bold text-slate-200">Gyan Rakesh</span> / Built for the squad.</p>
+      <p>No card details collected.</p>
+    </footer>
+  </div>
+
+  <!-- UPI Payment Modal -->
+  <div id="upiModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
+    <div class="glass-panel rounded-3xl w-full max-w-md p-6 space-y-5 border border-cyan-400/35 relative">
+      <button id="closeUpiModal" type="button" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition">
+        ✕
+      </button>
+
+      <div class="text-center space-y-1">
+        <span class="inline-block px-3 py-1 rounded-full bg-cyan-400/15 text-cyan-300 text-[10px] font-bold tracking-widest uppercase">Direct UPI Payment</span>
+        <h3 class="text-2xl font-black text-white">Pay Gyan Rakesh</h3>
+        <p id="modalSummaryAmount" class="text-3xl font-black text-cyan-300 tabular-nums">₹10.00</p>
+      </div>
+
+      <!-- Dynamic QR Code -->
+      <div class="flex flex-col items-center justify-center gap-2 bg-white rounded-2xl p-4 mx-auto w-fit shadow-lg">
+        <img id="modalQrImg" src="" alt="UPI QR Code" class="w-40 h-40 rounded-lg object-cover" />
+        <p class="text-[11px] font-bold text-slate-800 tracking-wide">rakeshxsensi117@okicici</p>
+      </div>
+
+      <!-- Details -->
+      <div class="rounded-xl bg-slate-950/60 border border-cyan-200/15 p-3.5 text-xs space-y-1.5">
+        <div class="flex justify-between gap-2">
+          <span class="text-slate-400">From:</span>
+          <span id="modalDonorName" class="font-bold text-white truncate">Anonymous</span>
+        </div>
+        <div class="flex justify-between gap-2">
+          <span class="text-slate-400">Sound Effect:</span>
+          <span id="modalSoundName" class="font-bold text-cyan-300 uppercase">Default</span>
+        </div>
+        <div class="flex justify-between gap-2">
+          <span class="text-slate-400">Message:</span>
+          <span id="modalDonorMsg" class="font-medium text-slate-200 truncate text-right">—</span>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="space-y-2.5">
+        <a id="openUpiAppLink" href="#"
+           class="w-full py-3 rounded-xl font-extrabold text-sm text-slate-950 bg-gradient-to-r from-cyan-300 to-teal-300 hover:brightness-110 transition flex items-center justify-center gap-2 shadow-lg">
+          Open UPI App
+        </a>
+        <button id="testAlertBtn" type="button"
+                class="w-full py-2.5 rounded-xl font-bold text-xs text-cyan-200 bg-cyan-400/15 hover:bg-cyan-400/25 border border-cyan-300/30 transition">
+          Simulate Live Stream Alert
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- All Supporters Modal -->
+  <div id="supportersModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
+    <div class="glass-panel rounded-3xl w-full max-w-md p-6 space-y-4 border border-cyan-400/35 relative max-h-[82vh] flex flex-col">
+      <button id="closeSupportersModal" type="button" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition">
+        ✕
+      </button>
+      <div>
+        <p class="text-[10px] font-bold tracking-[0.2em] uppercase text-cyan-300/80">30 Days Leaderboard</p>
+        <h3 class="text-xl font-extrabold text-white">All Supporters</h3>
+      </div>
+      <ul id="allSupportersList" class="divide-y divide-cyan-200/10 overflow-y-auto pr-1 flex-1">
+        <!-- Populated by JS -->
+      </ul>
+    </div>
+  </div>
+
+  <script>
+    // Your Real UPI ID & Name
+    const CREATOR_UPI_ID = 'rakeshxsensi117@okicici';
+    const CREATOR_NAME = 'Gyan Rakesh';
+
+    // Sample supporters data
+    const supporters = [
+      { rank: '1st', name: 'SWAPNIL KONAR', amount: 100.00 },
+      { rank: '2nd', name: 'DARK WARRIOR', amount: 50.00 },
+      { rank: '3rd', name: 'GX ARYAN', amount: 50.00 },
+      { rank: '4th', name: 'MOHAMMAD FAIJAN', amount: 15.00 },
+      { rank: '5th', name: 'Biswajit Das', amount: 10.00 },
+      { rank: '6th', name: 'SOUMYA ROY', amount: 10.00 },
+      { rank: '7th', name: 'RITIK GAMER', amount: 10.00 },
+      { rank: '8th', name: 'ARJUN_OP', amount: 10.00 }
+    ];
+
+    function getRankBadgeClass(index) {
+      if (index === 0) return 'bg-gradient-to-br from-amber-300 to-yellow-500 text-slate-950';
+      if (index === 1) return 'bg-gradient-to-br from-sky-300 to-cyan-500 text-slate-950';
+      if (index === 2) return 'bg-gradient-to-br from-orange-300 to-amber-600 text-slate-950';
+      return 'bg-slate-700/80 text-cyan-100 border border-cyan-300/20';
+    }
+
+    function renderSupporters(listEl, items) {
+      listEl.innerHTML = items.map((s, idx) => `
+        <li class="py-3 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="px-2 py-0.5 rounded-md text-[10px] font-black shrink-0 ${getRankBadgeClass(idx)}">${s.rank}</span>
+            <span class="text-sm font-bold text-white truncate">${s.name}</span>
+          </div>
+          <span class="text-sm font-bold text-cyan-200 tabular-nums shrink-0">₹${s.amount.toFixed(2)}</span>
+        </li>
+      `).join('');
+    }
+
+    renderSupporters(document.getElementById('topSupportersList'), supporters.slice(0, 5));
+    renderSupporters(document.getElementById('allSupportersList'), supporters);
+
+    // Form & Live Preview Elements
+    const donorNameInput = document.getElementById('donorName');
+    const tipAmountInput = document.getElementById('tipAmount');
+    const donorMsgInput = document.getElementById('donorMsg');
+    const charCounter = document.getElementById('charCounter');
+
+    const previewAvatar = document.getElementById('previewAvatar');
+    const previewName = document.getElementById('previewName');
+    const previewAmount = document.getElementById('previewAmount');
+    const previewMsg = document.getElementById('previewMsg');
+
+    let selectedSound = 'default';
+
+    function updatePreview() {
+      const nameVal = donorNameInput.value.trim();
+      const amountNum = Math.max(0, parseFloat(tipAmountInput.value) || 0);
+      const msgVal = donorMsgInput.value.trim();
+
+      previewName.textContent = nameVal || 'Your Name';
+      previewAvatar.textContent = (nameVal || 'Y').charAt(0).toUpperCase();
+      previewAmount.textContent = `₹${amountNum.toFixed(2)}`;
+
+      if (msgVal) {
+        previewMsg.textContent = `"${msgVal}"`;
+        previewMsg.classList.remove('hidden');
+      } else {
+        previewMsg.classList.add('hidden');
+      }
+
+      charCounter.textContent = `${donorMsgInput.value.length} / 120 characters`;
+    }
+
+    donorNameInput.addEventListener('input', updatePreview);
+    tipAmountInput.addEventListener('input', updatePreview);
+    donorMsgInput.addEventListener('input', updatePreview);
+
+    // Preset Amount Buttons
+    document.querySelectorAll('.preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        tipAmountInput.value = btn.dataset.amount;
+        updatePreview();
+      });
+    });
+
+    // Web Audio API Sound Synthesizer
+    let audioCtx;
+    function getAudioCtx() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function playTone(freq, type, startTime, duration, vol = 0.16, endFreq = null) {
+      const ctx = getAudioCtx();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, startTime);
+      if (endFreq) osc.frequency.exponentialRampToValueAtTime(endFreq, startTime + duration);
+      gain.gain.setValueAtTime(vol, startTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(startTime);
+      osc.stop(startTime + duration);
+    }
+
+    function playSoundEffect(sound) {
+      try {
+        const now = getAudioCtx().currentTime;
+        switch (sound) {
+          case 'levelup':
+            playTone(440, 'triangle', now, 0.12, 0.16);
+            playTone(554.37, 'triangle', now + 0.1, 0.12, 0.16);
+            playTone(659.25, 'triangle', now + 0.2, 0.12, 0.16);
+            playTone(880, 'triangle', now + 0.3, 0.28, 0.18);
+            break;
+          case 'coin':
+            playTone(987.77, 'sine', now, 0.08, 0.18);
+            playTone(1318.51, 'sine', now + 0.08, 0.28, 0.18);
+            break;
+          case 'airhorn':
+            playTone(392, 'sawtooth', now, 0.18, 0.11);
+            playTone(493.88, 'sawtooth', now, 0.18, 0.08);
+            playTone(392, 'sawtooth', now + 0.22, 0.35, 0.11);
+            playTone(493.88, 'sawtooth', now + 0.22, 0.35, 0.08);
+            break;
+          case 'victory':
+            playTone(523.25, 'square', now, 0.12, 0.09);
+            playTone(659.25, 'square', now + 0.12, 0.12, 0.09);
+            playTone(783.99, 'square', now + 0.24, 0.12, 0.09);
+            playTone(1046.5, 'square', now + 0.36, 0.35, 0.1);
+            break;
+          case 'meme':
+            playTone(220, 'sine', now, 0.15, 0.18, 520);
+            playTone(520, 'sawtooth', now + 0.16, 0.22, 0.1, 180);
+            break;
+          default:
+            playTone(587.33, 'sine', now, 0.12, 0.16);
+            playTone(880, 'sine', now + 0.1, 0.22, 0.16);
+        }
+      } catch (e) {
+        // Audio blocked or unsupported
+      }
+    }
+
+    document.querySelectorAll('.sound-card').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.sound-card').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        selectedSound = btn.dataset.sound;
+        playSoundEffect(selectedSound);
+      });
+    });
+
+    // Modals Logic
+    const upiModal = document.getElementById('upiModal');
+    const supportersModal = document.getElementById('supportersModal');
+
+    function openModal(el) {
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+    }
+    function closeModal(el) {
+      el.classList.add('hidden');
+      el.classList.remove('flex');
+    }
+
+    document.getElementById('openSupportersModalBtn').addEventListener('click', () => openModal(supportersModal));
+    document.getElementById('closeSupportersModal').addEventListener('click', () => closeModal(supportersModal));
+    document.getElementById('closeUpiModal').addEventListener('click', () => closeModal(upiModal));
+
+    // Close modals when clicking backdrop
+    [upiModal, supportersModal].forEach(m => {
+      m.addEventListener('click', (e) => {
+        if (e.target === m) closeModal(m);
+      });
+    });
+
+    // Handle Form Submit -> Open UPI Modal with Dynamic QR
+    document.getElementById('tipForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = donorNameInput.value.trim() || 'Anonymous';
+      let amount = parseFloat(tipAmountInput.value);
+      if (isNaN(amount) || amount < 10) {
+        amount = 10;
+        tipAmountInput.value = '10';
+        updatePreview();
+      }
+      const msg = donorMsgInput.value.trim();
+      const noteRaw = `${name}${msg ? ' - ' + msg : ''}`.slice(0, 80);
+
+      const upiLink = `upi://pay?pa=${encodeURIComponent(CREATOR_UPI_ID)}&pn=${encodeURIComponent(CREATOR_NAME)}&am=${amount.toFixed(2)}&cu=INR&tn=${encodeURIComponent(noteRaw)}`;
+      const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(upiLink)}`;
+
+      document.getElementById('modalSummaryAmount').textContent = `₹${amount.toFixed(2)}`;
+      document.getElementById('modalDonorName').textContent = name;
+      document.getElementById('modalSoundName').textContent = selectedSound;
+      document.getElementById('modalDonorMsg').textContent = msg || '—';
+      document.getElementById('openUpiAppLink').href = upiLink;
+      document.getElementById('modalQrImg').src = qrUrl;
+
+      openModal(upiModal);
+    });
+
+    // Simulate Live Stream Alert Banner
+    document.getElementById('testAlertBtn').addEventListener('click', () => {
+      closeModal(upiModal);
+      const name = donorNameInput.value.trim() || 'Your Name';
+      const amount = Math.max(10, parseFloat(tipAmountInput.value) || 10);
+      const msg = donorMsgInput.value.trim();
+
+      const banner = document.getElementById('liveAlertBanner');
+      document.getElementById('bannerInitial').textContent = name.charAt(0).toUpperCase();
+      document.getElementById('bannerName').textContent = name;
+      document.getElementById('bannerAmount').textContent = `₹${amount.toFixed(2)}`;
+      document.getElementById('bannerMsg').textContent = msg;
+
+      banner.classList.remove('hidden', 'animate-stream-alert');
+      void banner.offsetWidth; // trigger reflow
+      banner.classList.add('animate-stream-alert');
+
+      playSoundEffect(selectedSound);
+
+      setTimeout(() => {
+        banner.classList.add('hidden');
+      }, 4300);
+    });
+
+    // Initialize preview
+    updatePreview();
+  </script>
+</body>
+</html>
